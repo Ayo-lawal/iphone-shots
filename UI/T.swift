@@ -37,7 +37,11 @@ final class T: XCTestCase {
     func wake() { for _ in 0..<4 { app.activate(); if app.wait(for: .runningForeground, timeout: 20) { break } }; sleep(3) }
     /// Adds the shortcut the way a person does, from the page.
     func test1Add() {
-        continueAfterFailure = true
+        continueAfterFailure = true; sleep(45)
+        for _ in 0..<3 { n = 0; add(); wake(); if app.buttons["Lowkey Dying"].waitForExistence(timeout: 6) || app.navigationBars["Lowkey Dying"].exists { break }; safari.terminate(); sleep(5) }
+        n = 15; shot("have")
+    }
+    func add() {
         wake(); tap("Continue", 3)
         safari.activate(); sleep(3); shot("safari-first"); press(safari, "Continue", 1)
         safari.open(URL(string: "https://lowkey-dying.pages.dev/iphone/")!); sleep(6); shot("tip"); tree(safari, "tip"); press(safari, "Close", 2); shot("page")
@@ -66,7 +70,9 @@ final class T: XCTestCase {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 else { return }
         n = 20; continueAfterFailure = true
         wake(); shot("library"); if !app.tabBars.buttons["Automation"].exists { tap("BackButton"); sleep(2) }
-        shot("home"); tap("Automation"); sleep(1); shot("tab")
+        shot("home")
+        for _ in 0..<4 { app.tabBars.buttons["Automation"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(3); if !app.staticTexts["All Shortcuts"].exists { break } }
+        shot("tab")
         if !tap("New Automation", 2) { tap("Add", 1) }
         sleep(1); shot("triggers"); app.swipeUp(velocity: .slow); shot("triggers2"); _ = seek("Low Power Mode"); sleep(1); shot("trigger")
         tap("Is Turned Off", 1); tap("Run Immediately", 1); shot("ticked"); tap("Next"); sleep(2); shot("next")

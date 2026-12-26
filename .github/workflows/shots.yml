@@ -21,10 +21,19 @@ jobs:
         run: |
           xcrun simctl shutdown $ID || true
           find ~/Library/Developer/CoreSimulator/Devices/$ID/data -name "Shortcuts.sqlite*" -exec cp {} /tmp/shots/ \; || true
-      - if: always() && matrix.os == 'xcode-27'
-        timeout-minutes: 6
-        run: |
-          for f in $(find /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld /Library/Developer/CoreSimulator ~/Library/Developer/CoreSimulator/Caches -name "dyld*shared_cache_arm64*" 2>/dev/null | grep -vE "map$|symbols$|atlas$"); do echo "== $f"; strings -a -n 6 "$f" | grep -E "[Cc]harger|WF[A-Za-z]*Trigger|is\.workflow\.[a-z.]*(trigger|automation)|ower.?[Mm]ode.*rigger" | awk 'length<260' | sort -u | head -700; done > /tmp/shots/strings.txt || true
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "${{ matrix.sim }}", path: /tmp/shots, retention-days: 3 }
+  names:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - run: |
+          mkdir -p /tmp/n; cd /tmp/n
+          ls -d /System/Library/PrivateFrameworks/*orkflow* /System/Library/PrivateFrameworks/*hortcut* > dirs.txt
+          find /System/Library/PrivateFrameworks/WorkflowKit.framework/ -name "*.plist" -o -name "*.json" -o -name "*.actionsdata" | head -200 >> dirs.txt
+          grep -rliE "charger" /System/Library/PrivateFrameworks/{WorkflowKit,ActionKit,WorkflowUI,WorkflowEditor,VoiceShortcutClient}.framework 2>/dev/null >> dirs.txt || true
+          for f in /System/Volumes/Preboot/Cryptexes/OS/System/Library/dyld/dyld_shared_cache_arm64e*; do case $f in *.map|*.symbols|*.atlas) continue;; esac; strings -a -n 6 "$f" | grep -E "[Cc]harger|WF[A-Za-z]*Trigger|[a-z]\.[a-z.]*(trigger|automation)|[Tt]rigger.?[Ii]dentifier" | awk 'length<260'; done | sort -u > names.txt || true
+          wc names.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: names, path: /tmp/n, retention-days: 3 }
