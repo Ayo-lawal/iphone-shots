@@ -51,8 +51,12 @@ final class T: XCTestCase {
         shot("downloads"); tree(safari, "downloads")
         if !press(safari, "Lowkey Dying.shortcut", 2) { let c = safari.cells.matching(NSPredicate(format: "label CONTAINS 'Lowkey'")).firstMatch; if c.exists { c.tap() } }
         sleep(8)
-        if app.state != .runningForeground, let c = safari.cells.matching(NSPredicate(format: "label CONTAINS 'Lowkey'")).allElementsBoundByIndex.last { shot("again"); c.tap(); sleep(8) }
-        shot("opened"); tree(home, "opened"); wake(); shot("sheet"); for _ in 0..<5 { if tap("Add Shortcut", 5) { break }; wake() }; sleep(3); shot("added")
+        for _ in 0..<4 where app.state != .runningForeground {
+            let c = safari.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Lowkey Dying' AND NOT label CONTAINS 'iPhone'")).allElementsBoundByIndex.last
+            if let c, c.exists, c.isHittable { c.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            sleep(12)
+        }
+        shot("opened"); tree(home, "opened"); wake(); shot("sheet"); for _ in 0..<8 { if tap("Add Shortcut", 8) { break }; wake() }; sleep(3); shot("added")
     }
     func test2New() {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 else { return }
@@ -74,7 +78,7 @@ final class T: XCTestCase {
         shot("tab")
         if !tap("New Automation", 2) { tap("Add", 1) }
         sleep(1); shot("triggers"); app.swipeUp(velocity: .slow); shot("triggers2"); _ = seek("Charger"); sleep(1); shot("trigger")
-        tap("Is Disconnected", 1); tap("Run Immediately", 1); shot("ticked"); tap("Next"); sleep(12); shot("next")
+        tap("Is Disconnected", 1); tap("Run Immediately", 1); shot("ticked"); tap("Next"); sleep(30); shot("next")
         let tile = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Lowkey Dying'")).firstMatch
         if tile.waitForExistence(timeout: 5) { tile.tap(); sleep(4) }
         shot("done")
