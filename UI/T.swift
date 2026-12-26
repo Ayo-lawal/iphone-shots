@@ -34,24 +34,25 @@ final class T: XCTestCase {
         guard let e = find(label, in: a, wait) else { return false }
         e.tap(); sleep(2); return true
     }
+    func wake() { for _ in 0..<4 { app.activate(); if app.wait(for: .runningForeground, timeout: 20) { break } }; sleep(3) }
     /// Adds the shortcut the way a person does, from the page.
     func test1Add() {
         continueAfterFailure = true
-        app.activate(); sleep(4); tap("Continue", 3); app.terminate()
+        wake(); tap("Continue", 3)
         safari.activate(); sleep(3); shot("safari-first"); press(safari, "Continue", 1)
-        safari.open(URL(string: "https://lowkey-dying.pages.dev/iphone/")!); sleep(6); shot("page")
+        safari.open(URL(string: "https://lowkey-dying.pages.dev/iphone/")!); sleep(6); shot("tip"); tree(safari, "tip"); press(safari, "Close", 2); shot("page")
         for _ in 0..<4 { if press(safari, "Download Vampire", 1) { break }; safari.swipeUp(velocity: .slow) }
         shot("ask"); tree(safari, "ask"); press(safari, "Download", 3); sleep(4); shot("downloading"); tree(safari, "downloading")
         if !press(safari, "Downloads", 2) { press(safari, "Page Menu", 2); shot("menu"); tree(safari, "menu"); press(safari, "Downloads", 2) }
         shot("downloads"); tree(safari, "downloads")
         if !press(safari, "Lowkey Dying.shortcut", 2) { let c = safari.cells.matching(NSPredicate(format: "label CONTAINS 'Lowkey'")).firstMatch; if c.exists { c.tap() } }
-        sleep(5); shot("opened"); tree(home, "opened"); tap("Add Shortcut", 4); sleep(2); shot("added")
+        sleep(8); shot("opened"); tree(home, "opened"); wake(); shot("sheet"); tap("Add Shortcut", 4); sleep(2); shot("added")
     }
     /// iOS 27: the trigger lives inside the shortcut.
     func test2New() {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 else { return }
         continueAfterFailure = true
-        app.terminate(); app.activate(); sleep(3); shot("library")
+        wake(); tap("Continue", 1); shot("library")
         let tile = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Lowkey Dying'")).firstMatch
         if tile.waitForExistence(timeout: 2) { tile.press(forDuration: 1.3); sleep(1); shot("held"); tap("Edit"); sleep(2) } else { tap("New Shortcut", 2); sleep(2) }
         shot("open"); tap("Editor", 3); sleep(1); shot("editor")
@@ -64,7 +65,7 @@ final class T: XCTestCase {
     func test3Old() {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 else { return }
         continueAfterFailure = true
-        app.terminate(); app.activate(); sleep(3); shot("library"); tap("Automation"); shot("tab")
+        wake(); tap("Continue", 1); shot("library"); tap("Automation"); shot("tab")
         if !tap("New Automation", 2) { tap("Add", 1) }
         sleep(1); shot("triggers"); let ok = seek("Charger"); sleep(1); shot("charger-\(ok)")
         tap("Is Disconnected", 1); tap("Run Immediately", 1); shot("ticked"); tap("Next"); sleep(1); shot("next")
