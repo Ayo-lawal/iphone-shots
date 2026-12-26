@@ -63,8 +63,7 @@ final class T: XCTestCase {
         else if !app.navigationBars["Lowkey Dying"].exists { tap("New Shortcut", 2); sleep(2) }
         shot("open"); tap("Editor", 3); sleep(1); shot("editor")
         tap("Automation", 3); sleep(1); shot("triggers"); _ = seek("Low Power Mode"); sleep(2); shot("picked")
-        let more = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more' OR label CONTAINS[c] 'detail' OR label CONTAINS[c] 'option' OR label CONTAINS[c] 'expand'")).firstMatch
-        if more.exists { more.tap(); sleep(1) }; shot("options"); tap("info", 1); sleep(1); shot("info"); tap("Privacy", 1); shot("privacy"); tap("Done", 1); tap("close", 1); sleep(1); tap("BackButton", 1); sleep(3); shot("done")
+        tap("Expand", 3); sleep(2); tap("Continue", 1); shot("options"); tap("info", 1); sleep(1); shot("info"); tap("Privacy", 1); shot("privacy"); tap("Done", 1); tap("close", 1); sleep(1); tap("BackButton", 2); sleep(6); shot("done"); tap("BackButton", 1); XCUIDevice.shared.press(.home); sleep(8)
     }
     func test3Old() {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 else { return }

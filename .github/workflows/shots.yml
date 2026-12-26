@@ -20,7 +20,7 @@ jobs:
       - if: always()
         run: |
           sleep 10; xcrun simctl shutdown $ID || true
-          find ~/Library/Developer/CoreSimulator/Devices/$ID/data -path "*horts*" -name "*.sqlite*" -exec cp {} /tmp/shots/ \; || true
+          find ~/Library/Developer/CoreSimulator/Devices/$ID/data -name "Shortcuts.sqlite*" -exec cp {} /tmp/shots/ \; || true
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "${{ matrix.sim }}", path: /tmp/shots, retention-days: 3 }
