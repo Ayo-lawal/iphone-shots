@@ -46,29 +46,30 @@ final class T: XCTestCase {
         if !press(safari, "Downloads", 2) { press(safari, "Page Menu", 2); shot("menu"); tree(safari, "menu"); press(safari, "Downloads", 2) }
         shot("downloads"); tree(safari, "downloads")
         if !press(safari, "Lowkey Dying.shortcut", 2) { let c = safari.cells.matching(NSPredicate(format: "label CONTAINS 'Lowkey'")).firstMatch; if c.exists { c.tap() } }
-        sleep(8); shot("opened"); tree(home, "opened"); wake(); shot("sheet"); tap("Add Shortcut", 4); sleep(2); shot("added")
+        sleep(8)
+        if app.state != .runningForeground, let c = safari.cells.matching(NSPredicate(format: "label CONTAINS 'Lowkey'")).allElementsBoundByIndex.last { shot("again"); c.tap(); sleep(8) }
+        shot("opened"); tree(home, "opened"); wake(); shot("sheet"); tap("Add Shortcut", 4); sleep(2); shot("added")
     }
-    /// iOS 27: the trigger lives inside the shortcut.
     func test2New() {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 else { return }
-        continueAfterFailure = true
-        wake(); tap("Continue", 1); shot("library")
-        let tile = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Lowkey Dying'")).firstMatch
-        if tile.waitForExistence(timeout: 2) { tile.press(forDuration: 1.3); sleep(1); shot("held"); tap("Edit"); sleep(2) } else { tap("New Shortcut", 2); sleep(2) }
+        n = 20; continueAfterFailure = true
+        wake(); shot("library")
+        let tile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lowkey Dying'")).firstMatch
+        if tile.waitForExistence(timeout: 2), !tile.label.contains("Menu") { tile.press(forDuration: 1.3); sleep(1); shot("held"); tap("Edit"); sleep(3) }
+        else if !app.navigationBars["Lowkey Dying"].exists { tap("New Shortcut", 2); sleep(2) }
         shot("open"); tap("Editor", 3); sleep(1); shot("editor")
-        if !tap("Automation", 3) { app.swipeUp(); tap("Automation", 2) }
-        sleep(1); shot("triggers"); let ok = seek("Charger"); sleep(1); shot("charger-\(ok)")
-        for l in ["Show More", "Show Details", "Expand", "Disclosure", "chevron.right.circle", "Forward"] { if tap(l, 0.4) { break } }
-        shot("options"); tap("BackButton", 1); sleep(2); shot("done")
+        tap("Automation", 3); sleep(1); shot("triggers"); _ = seek("Low Power Mode"); sleep(2); shot("picked")
+        let more = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'more' OR label CONTAINS[c] 'detail' OR label CONTAINS[c] 'option' OR label CONTAINS[c] 'expand'")).firstMatch
+        if more.exists { more.tap(); sleep(1) }; shot("options"); tap("info", 1); sleep(1); shot("info"); tap("Privacy", 1); shot("privacy"); tap("Done", 1); tap("close", 1); sleep(1); tap("BackButton", 1); sleep(3); shot("done")
     }
-    /// iOS 26 and older: the Automation tab.
     func test3Old() {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion < 27 else { return }
-        continueAfterFailure = true
-        wake(); tap("Continue", 1); shot("library"); tap("Automation"); shot("tab")
+        n = 20; continueAfterFailure = true
+        wake(); shot("library"); if !app.tabBars.buttons["Automation"].exists { tap("BackButton"); sleep(2) }
+        shot("home"); tap("Automation"); sleep(1); shot("tab")
         if !tap("New Automation", 2) { tap("Add", 1) }
-        sleep(1); shot("triggers"); let ok = seek("Charger"); sleep(1); shot("charger-\(ok)")
-        tap("Is Disconnected", 1); tap("Run Immediately", 1); shot("ticked"); tap("Next"); sleep(1); shot("next")
+        sleep(1); shot("triggers"); app.swipeUp(velocity: .slow); shot("triggers2"); _ = seek("Low Power Mode"); sleep(1); shot("trigger")
+        tap("Is Turned Off", 1); tap("Run Immediately", 1); shot("ticked"); tap("Next"); sleep(2); shot("next")
         let tile = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Lowkey Dying'")).firstMatch
         if tile.waitForExistence(timeout: 2) { tile.tap(); sleep(2) }
         shot("done")
