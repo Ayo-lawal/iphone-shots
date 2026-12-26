@@ -38,7 +38,7 @@ final class T: XCTestCase {
     /// Adds the shortcut the way a person does, from the page.
     func test1Add() {
         continueAfterFailure = true; sleep(45)
-        for _ in 0..<3 { n = 0; add(); wake(); if app.buttons["Lowkey Dying"].waitForExistence(timeout: 6) || app.navigationBars["Lowkey Dying"].exists { break }; safari.terminate(); sleep(5) }
+        for _ in 0..<3 { n = 0; add(); wake(); if app.buttons["Lowkey Dying"].waitForExistence(timeout: 12) || app.navigationBars["Lowkey Dying"].exists { break }; safari.terminate(); sleep(5) }
         n = 15; shot("have")
     }
     func add() {
@@ -52,12 +52,12 @@ final class T: XCTestCase {
         if !press(safari, "Lowkey Dying.shortcut", 2) { let c = safari.cells.matching(NSPredicate(format: "label CONTAINS 'Lowkey'")).firstMatch; if c.exists { c.tap() } }
         sleep(8)
         if app.state != .runningForeground, let c = safari.cells.matching(NSPredicate(format: "label CONTAINS 'Lowkey'")).allElementsBoundByIndex.last { shot("again"); c.tap(); sleep(8) }
-        shot("opened"); tree(home, "opened"); wake(); shot("sheet"); tap("Add Shortcut", 4); sleep(2); shot("added")
+        shot("opened"); tree(home, "opened"); wake(); shot("sheet"); for _ in 0..<5 { if tap("Add Shortcut", 5) { break }; wake() }; sleep(3); shot("added")
     }
     func test2New() {
         guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 else { return }
         n = 20; continueAfterFailure = true
-        wake(); shot("library")
+        wake(); tap("Add Shortcut", 2); sleep(2); shot("library")
         let tile = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lowkey Dying'")).firstMatch
         if tile.waitForExistence(timeout: 2), !tile.label.contains("Menu") { tile.press(forDuration: 1.3); sleep(1); shot("held"); tap("Edit"); sleep(3) }
         else if !app.navigationBars["Lowkey Dying"].exists { tap("New Shortcut", 2); sleep(2) }
@@ -74,10 +74,10 @@ final class T: XCTestCase {
         for _ in 0..<4 { app.tabBars.buttons["Automation"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(3); if !app.staticTexts["All Shortcuts"].exists { break } }
         shot("tab")
         if !tap("New Automation", 2) { tap("Add", 1) }
-        sleep(1); shot("triggers"); app.swipeUp(velocity: .slow); shot("triggers2"); _ = seek("Low Power Mode"); sleep(1); shot("trigger")
-        tap("Is Turned Off", 1); tap("Run Immediately", 1); shot("ticked"); tap("Next"); sleep(2); shot("next")
+        sleep(1); shot("triggers"); app.swipeUp(velocity: .slow); shot("triggers2"); _ = seek("Charger"); sleep(1); shot("trigger")
+        tap("Is Disconnected", 1); tap("Run Immediately", 1); shot("ticked"); tap("Next"); sleep(12); shot("next")
         let tile = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Lowkey Dying'")).firstMatch
-        if tile.waitForExistence(timeout: 2) { tile.tap(); sleep(2) }
+        if tile.waitForExistence(timeout: 5) { tile.tap(); sleep(4) }
         shot("done")
     }
 }
