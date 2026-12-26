@@ -1,0 +1,26 @@
+name: Shots
+on: { push: { branches: [main] } }
+permissions: { contents: read }
+jobs:
+  shots:
+    strategy: { fail-fast: false, matrix: { include: [{ os: xcode-27, xcode: "27.2", sim: iOS-27-2 }, { os: macos-26, xcode: "26.5", sim: iOS-26-5 }] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode }}.app
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in d.items() if '${{ matrix.sim }}' in k for x in v if x['name']=='iPhone 17'][0])")
+          echo "ID=$id" >> "$GITHUB_ENV"; mkdir -p /tmp/shots; xcrun simctl boot $id &
+          (which xcodegen || brew install -q xcodegen) >/dev/null; xcodegen -q
+          xcodebuild build-for-testing -project Shots.xcodeproj -scheme Shots -destination "id=$id" -derivedDataPath dd -quiet
+          xcrun simctl bootstatus $id | tail -1; xcrun simctl status_bar $id override --time 9:41 --batteryLevel 100 --batteryState charged || true
+      - run: |
+          xcodebuild test-without-building -project Shots.xcodeproj -scheme Shots -destination "id=$ID" -derivedDataPath dd 2>&1 | grep --line-buffered -E "SHOT|MISSING|error|passed|failed" || true
+      - if: always()
+        run: |
+          xcrun simctl shutdown $ID || true
+          find ~/Library/Developer/CoreSimulator/Devices/$ID/data -name "Shortcuts.sqlite*" -exec cp {} /tmp/shots/ \; || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.sim }}", path: /tmp/shots, retention-days: 3 }

@@ -1,0 +1,8 @@
+name: Shots
+options: { deploymentTarget: { iOS: "26.0" } }
+settings: { GENERATE_INFOPLIST_FILE: YES, CODE_SIGNING_ALLOWED: NO, SWIFT_VERSION: "5" }
+targets:
+  App: { type: application, platform: iOS, sources: [App], settings: { PRODUCT_BUNDLE_IDENTIFIER: dev.shots.app } }
+  UI: { type: bundle.ui-testing, platform: iOS, sources: [UI], dependencies: [{ target: App }], settings: { PRODUCT_BUNDLE_IDENTIFIER: dev.shots.ui, TEST_TARGET_NAME: App } }
+schemes:
+  Shots: { build: { targets: { App: all, UI: [test] } }, test: { targets: [UI] } }
